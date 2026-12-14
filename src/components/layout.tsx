@@ -3,7 +3,7 @@
 import { FormEvent, ReactNode, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ChevronDown, LifeBuoy, MapPin, Menu, Search, ShoppingBag, ShoppingCart, User, X } from 'lucide-react';
+import { ChevronDown, LifeBuoy, MapPin, Menu, Search, ShoppingBag, ShoppingCart, Sparkles, User, X } from 'lucide-react';
 import { api } from '@/lib/api-client';
 import { formatCurrency } from '@/lib/format';
 import { useAuth, useCart } from './providers';
@@ -155,6 +155,7 @@ export function Header() {
                       <Link href="/account" className="block px-4 py-2 text-sm hover:bg-gray-50" onClick={() => setAccountOpen(false)}>My Account</Link>
                       <Link href="/account/orders" className="block px-4 py-2 text-sm hover:bg-gray-50" onClick={() => setAccountOpen(false)}>My Orders</Link>
                       <Link href="/account/support" className="block px-4 py-2 text-sm hover:bg-gray-50" onClick={() => setAccountOpen(false)}>Customer Support</Link>
+                      <Link href="/assistant" className="block px-4 py-2 text-sm hover:bg-gray-50" onClick={() => setAccountOpen(false)}>ResolveAI Assistant</Link>
                       {isStaff ? <Link href="/admin" className="block px-4 py-2 text-sm hover:bg-gray-50" onClick={() => setAccountOpen(false)}>Admin Dashboard</Link> : null}
                       <button className="block w-full px-4 py-2 text-left text-sm hover:bg-gray-50" onClick={() => { setAccountOpen(false); void logout(); }}>
                         Sign out
@@ -169,6 +170,11 @@ export function Header() {
                 </div>
               ) : null}
             </div>
+
+            <Link href="/assistant" className="hidden items-center gap-1.5 rounded px-2 py-1.5 text-sm hover:bg-gray-800 lg:flex" title="ResolveAI assistant">
+              <Sparkles className="h-5 w-5 text-amber-400" />
+              <span className="hidden xl:block">ResolveAI<br /><span className="-mt-1 block text-[11px] font-medium text-gray-300">Assistant</span></span>
+            </Link>
 
             <Link href="/account/support" className="hidden items-center gap-1.5 rounded px-2 py-1.5 text-sm hover:bg-gray-800 lg:flex" title="Customer support">
               <LifeBuoy className="h-5 w-5" />
@@ -208,6 +214,7 @@ export function Header() {
               <Link key={c.id} href={`/products?category=${c.slug}`} className="block py-2 text-sm">{c.name}</Link>
             ))}
             <Link href="/account/orders" className="block py-2 text-sm">My Orders</Link>
+            <Link href="/assistant" className="block py-2 text-sm">ResolveAI Assistant</Link>
             <Link href="/account/support" className="block py-2 text-sm">Customer Support</Link>
             {isStaff ? <Link href="/admin" className="block py-2 text-sm">Admin Dashboard</Link> : null}
             {!user ? <button className="block py-2 text-sm" onClick={() => router.push('/login')}>Sign in</button> : null}
@@ -242,6 +249,7 @@ export function Footer() {
             <li><Link href="/account/refunds" className="hover:text-white">Refunds</Link></li>
             <li><Link href="/account/complaints" className="hover:text-white">Register a complaint</Link></li>
             <li><Link href="/account/support" className="hover:text-white">Support tickets</Link></li>
+            <li><Link href="/assistant" className="hover:text-white">ResolveAI assistant</Link></li>
           </ul>
         </nav>
         <div>
@@ -269,6 +277,7 @@ export function AccountNav() {
     { href: '/account/refunds', label: 'Refunds' },
     { href: '/account/complaints', label: 'Complaints' },
     { href: '/account/support', label: 'Support Tickets' },
+    { href: '/assistant', label: 'ResolveAI' },
   ];
   return (
     <nav className="flex gap-1 overflow-x-auto rounded-lg border border-gray-200 bg-white p-1.5 shadow-card" aria-label="Account sections">

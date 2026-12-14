@@ -28,6 +28,16 @@ Shopverse is a complete, lightweight e-commerce application inspired by Amazon/F
 - Support tickets with two-way customer↔agent messaging (polling refresh), assignment and resolution
 - Hardcoded rule-based chatbot widget (12 intents + fallback + quick replies, interactions logged)
 
+**ResolveAI agentic support**
+- One deterministic orchestrator plus six specialist agents: Customer Understanding, Product Intelligence, Purchase Assistance, Order Intelligence, Post-Purchase & Resolution, Communication
+- Multi-conversation workspace at `/assistant` (private threads, message history, agent trace, product cards, quick replies) plus an upgraded storefront widget
+- Action-capable support through named, schema-validated tools: order lookup, cancellation, refund request, complaint filing and support-ticket creation
+- Sensitive actions are drafted as `PENDING_CONFIRMATION` for 15 minutes, re-checked against store policy at execution, then read back from PostgreSQL and marked verified
+- Prompt-injection guard, ownership-scoped tools (no cross-customer reads), confirmation checkpoints, human escalation and staff observability at `/admin/assistant`
+- No external LLM or API key is required; responses are deterministic and every claimed outcome is verified against the database
+
+**Live demo:** https://shoppverse.vercel.app · staff portal: https://shoppverse.vercel.app/admin/login
+
 **Admin / internal**
 - Dashboard stats, product CRUD (soft-deactivate), order management + status updates, refund/complaint/ticket management, review moderation
 - Internal team communication: message board, announcements, read markers, and **internal order notes that customers can never see**
@@ -64,7 +74,7 @@ Full instructions: [docs/SETUP.md](docs/SETUP.md) · API reference: [docs/API_DO
 ```
 src/app            Pages (storefront, account, admin) + api/ route modules
 src/components     providers, layout (header/footer/search), product cards, chatbot, ui primitives
-src/lib            db, auth (jwt/password/session), api helpers, validations, pricing, chatbot intents
+src/lib            db, auth (jwt/password/session), api helpers, validations, pricing, chatbot intents, ResolveAI agents
 src/services       cart / order / refund / complaint / support / team / audit business logic (transactions)
 prisma             schema.prisma, migrations/, seed.ts (60 products)
 tests              unit (pricing, chatbot) + integration (real-DB workflows)

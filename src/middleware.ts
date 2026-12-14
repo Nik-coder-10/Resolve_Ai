@@ -60,7 +60,11 @@ async function handleShopverse(req: NextRequest): Promise<NextResponse> {
   }
 
   // --- Account pages ------------------------------------------------------
-  if (pathname.startsWith('/account') || pathname.startsWith('/checkout')) {
+  if (
+    pathname.startsWith('/account') ||
+    pathname.startsWith('/checkout') ||
+    pathname.startsWith('/assistant')
+  ) {
     if (!payload) {
       const url = new URL('/login', req.url);
       url.searchParams.set('next', pathname);

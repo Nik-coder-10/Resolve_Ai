@@ -138,6 +138,9 @@ model User {
   teamMessages        TeamMessage[]        @relation("TeamMessageSender")
   orderNotes          OrderNote[]          @relation("OrderNoteAuthor")
   chatbotInteractions ChatbotInteraction[]
+  assistantThreads    AssistantThread[]
+  assistantActions    AssistantAction[]
+  assistantEvents     AssistantEvent[]
   reviews             ProductReview[]
   notifications       Notification[]
   auditLogs           AuditLog[]           @relation("AuditActor")
@@ -562,6 +565,98 @@ model ChatbotInteraction {
   @@index([userId])
   @@index([sessionId])
   @@map("chatbot_interactions")
+}
+
+/// ResolveAI: agentic customer-assistance layer. Threads are owned by one user;
+/// messages keep the agent trace and verified outcome for auditability.
+model AssistantThread {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String   @default("New conversation")
+  lastIntent String?
+  context    Json?
+  status     String   @default("OPEN")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  messages   AssistantMessage[]
+  actions    AssistantAction[]
+  events     AssistantEvent[]
+
+  @@index([userId])
+  @@index([updatedAt])
+  @@map("assistant_threads")
+}
+
+model AssistantMessage {
+  id        String          @id @default(uuid())
+  threadId  String
+  thread    AssistantThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  role      String
+  content   String
+  agent     String?
+  intent    String?
+  verified  Boolean         @default(false)
+  metadata  Json?
+  createdAt DateTime        @default(now())
+
+  @@index([threadId])
+  @@map("assistant_messages")
+}
+
+enum AssistantActionStatus {
+  PENDING_CONFIRMATION
+  EXECUTING
+  EXECUTED
+  VERIFIED
+  REJECTED
+  FAILED
+  EXPIRED
+}
+
+/// A sensitive operation the assistant has drafted but not executed.
+/// Execution only happens after explicit confirmation and policy re-checks.
+model AssistantAction {
+  id          String                @id @default(uuid())
+  threadId    String
+  thread      AssistantThread       @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        String
+  status      AssistantActionStatus @default(PENDING_CONFIRMATION)
+  payload     Json
+  result      Json?
+  reference   String?
+  error       String?
+  confirmedAt DateTime?
+  executedAt  DateTime?
+  verifiedAt  DateTime?
+  expiresAt   DateTime
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+
+  @@index([userId])
+  @@index([threadId])
+  @@index([status])
+  @@map("assistant_actions")
+}
+
+/// Orchestrator/agent/guard telemetry for the staff observability page.
+model AssistantEvent {
+  id        String           @id @default(uuid())
+  threadId  String?
+  thread    AssistantThread? @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  type      String
+  agent     String?
+  detail    Json?
+  createdAt DateTime         @default(now())
+
+  @@index([threadId])
+  @@index([type])
+  @@index([createdAt])
+  @@map("assistant_events")
 }
 
 model Notification {

@@ -149,6 +149,17 @@ export const chatbotMessageSchema = z.object({
   message: z.string().trim().min(1).max(500),
   sessionId: z.string().max(80).optional(),
 });
+
+// --- ResolveAI assistant ---------------------------------------------------
+export const assistantMessageSchema = z.object({
+  message: z.string().trim().min(1, 'Type a message').max(1000),
+});
+export const assistantThreadCreateSchema = z.object({
+  title: z.string().trim().min(1).max(80).optional(),
+});
+export const assistantConfirmSchema = z.object({
+  confirm: z.boolean(),
+});
 export const listQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),

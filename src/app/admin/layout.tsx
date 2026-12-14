@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { BarChart3, Flag, LifeBuoy, MessageSquare, Package, RotateCcw, ShoppingBag, Star, Users } from 'lucide-react';
+import { BarChart3, Flag, LifeBuoy, MessageSquare, Package, RotateCcw, ShoppingBag, Sparkles, Star, Users } from 'lucide-react';
 import { PageShell } from '@/components/layout';
 import { Spinner } from '@/components/ui';
 import { useAuth } from '@/components/providers';
@@ -20,6 +20,7 @@ const LINKS = [
   { href: '/admin/support', label: 'Support Tickets', icon: LifeBuoy },
   { href: '/admin/team', label: 'Team Communication', icon: MessageSquare },
   { href: '/admin/reviews', label: 'Review Moderation', icon: Star },
+  { href: '/admin/assistant', label: 'ResolveAI Logs', icon: Sparkles },
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {

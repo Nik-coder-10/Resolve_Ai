@@ -19,12 +19,17 @@ export function rateLimit(opts: {
   limit: number;
   windowMs: number;
   req: NextRequest;
+  /**
+   * Prefer the authenticated user id over the IP for signed-in routes so one
+   * shared connection cannot throttle every account behind it.
+   */
+  identifier?: string;
 }) {
   const ip =
     opts.req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
     opts.req.headers.get('x-real-ip') ||
     'unknown';
-  const key = `${opts.key}:${ip}`;
+  const key = `${opts.key}:${opts.identifier ?? ip}`;
   const now = Date.now();
   const bucket = buckets.get(key);
 

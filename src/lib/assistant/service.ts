@@ -20,6 +20,8 @@ export function toThreadView(thread: {
   title: string;
   lastIntent: string | null;
   status: string;
+  resolved: boolean;
+  csatScore: number | null;
   createdAt: Date;
   updatedAt: Date;
 }): AssistantThreadView {
@@ -28,6 +30,8 @@ export function toThreadView(thread: {
     title: thread.title,
     lastIntent: thread.lastIntent,
     status: thread.status,
+    resolved: thread.resolved,
+    csatScore: thread.csatScore,
     createdAt: thread.createdAt.toISOString(),
     updatedAt: thread.updatedAt.toISOString(),
   };

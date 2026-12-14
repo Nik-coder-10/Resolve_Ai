@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { BadgeCheck, Bot, Lock, Plus, ShieldCheck, Sparkles, Trash2, Workflow } from 'lucide-react';
+import { BadgeCheck, Bot, Lock, Plus, ShieldCheck, Sparkles, ThumbsDown, ThumbsUp, Trash2, Workflow } from 'lucide-react';
 import { PageShell } from '@/components/layout';
 import { useAuth } from '@/components/providers';
 import { Badge, Button, ErrorBanner, PageHeader, Select, Spinner } from '@/components/ui';
@@ -42,6 +42,7 @@ export default function AssistantPage() {
     deleteThread,
     sendMessage,
     confirmAction,
+    submitFeedback,
   } = assistant;
 
   useEffect(() => {
@@ -213,6 +214,32 @@ export default function AssistantPage() {
                   <span className="h-2 w-2 animate-pulse rounded-full bg-brand-500" />
                   Orchestrator is routing your request…
                 </div>
+              ) : null}
+
+              {!sending && messages.length > 0 && !pendingAction ? (
+                detail?.thread.csatScore ? (
+                  <p className="text-center text-xs text-gray-400">
+                    Thanks for the feedback · rated {detail.thread.csatScore}/5
+                  </p>
+                ) : (
+                  <div className="mx-auto flex max-w-md flex-wrap items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-gray-500 shadow-card">
+                    <span>Did this resolve your issue?</span>
+                    <button
+                      type="button"
+                      onClick={() => void submitFeedback(5)}
+                      className="inline-flex items-center gap-1 rounded-full border border-green-200 bg-green-50 px-2.5 py-1 font-medium text-green-700 hover:bg-green-100"
+                    >
+                      <ThumbsUp className="h-3 w-3" /> Yes
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void submitFeedback(1)}
+                      className="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-white px-2.5 py-1 font-medium text-gray-600 hover:bg-gray-50"
+                    >
+                      <ThumbsDown className="h-3 w-3" /> Not yet
+                    </button>
+                  </div>
+                )
               ) : null}
             </div>
 

@@ -12,7 +12,7 @@ import { runAssistantTurn } from '@/lib/assistant/orchestrator';
  */
 export const POST = apiHandler(async (req: NextRequest, ctx) => {
   const user = await requireAuth(req);
-  rateLimit({ key: 'assistant', limit: 20, windowMs: 60_000, req });
+  rateLimit({ key: 'assistant', limit: 20, windowMs: 60_000, req, identifier: user.id });
   const { id } = await getParams(ctx);
   const { message } = await parseBody(req, assistantMessageSchema);
   const result = await runAssistantTurn({ user, threadId: id, message, req });

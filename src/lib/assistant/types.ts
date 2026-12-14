@@ -118,6 +118,8 @@ export interface AssistantThreadView {
   title: string;
   lastIntent: string | null;
   status: string;
+  resolved: boolean;
+  csatScore: number | null;
   createdAt: string;
   updatedAt: string;
 }

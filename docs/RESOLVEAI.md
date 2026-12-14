@@ -33,6 +33,10 @@ Guests and signed-in customers both get the same curated knowledge catalogue (`s
 
 When no topic clears the confidence threshold, the assistant does not invent an answer. It says it cannot help with that one and offers **File a complaint** or **Talk to a human**, both of which route to the real complaint/ticket flows. Signed-in customers get the same catalogue through ResolveAI's general-question path, with links to the relevant page.
 
+## Resolution feedback
+
+Each conversation can be rated once from `/assistant` ("Did this resolve your issue?"). A rating of 4–5 marks the thread resolved, stores `csatScore`/`resolvedAt` and writes a `CSAT_RECORDED` event plus an audit entry. The staff overview shows resolved conversations, rated volume and average rating. The rating is a quality signal only — it never changes an order, refund or complaint.
+
 ## Security controls
 
 - **Authentication/RBAC**: `/assistant` pages and `/api/assistant/*` require a valid Shopverse JWT; staff logs require `ADMIN` or `SUPPORT_AGENT`.

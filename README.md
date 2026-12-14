@@ -34,6 +34,7 @@ Shopverse is a complete, lightweight e-commerce application inspired by Amazon/F
 - Action-capable support through named, schema-validated tools: order lookup, cancellation, refund request, complaint filing and support-ticket creation
 - Sensitive actions are drafted as `PENDING_CONFIRMATION` for 15 minutes, re-checked against store policy at execution, then read back from PostgreSQL and marked verified
 - Prompt-injection guard, ownership-scoped tools (no cross-customer reads), confirmation checkpoints, human escalation and staff observability at `/admin/assistant`
+- Customer resolution rating (CSAT) on every thread, with resolved counts and average rating on the staff dashboard
 - No external LLM or API key is required; responses are deterministic and every claimed outcome is verified against the database
 
 **Live demo:** https://shoppverse.vercel.app · staff portal: https://shoppverse.vercel.app/admin/login

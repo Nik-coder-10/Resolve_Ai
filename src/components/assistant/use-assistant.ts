@@ -235,6 +235,25 @@ export function useAssistant({ enabled = true, autoCreate = false }: Options = {
     [busyAction, detail, openThread],
   );
 
+  const submitFeedback = useCallback(
+    async (score: number) => {
+      const threadId = detail?.thread.id;
+      if (!threadId) return;
+      setError('');
+      try {
+        const thread = await api<AssistantThreadView>(`/api/assistant/threads/${threadId}/feedback`, {
+          method: 'POST',
+          body: JSON.stringify({ score }),
+        });
+        setThreads((prev) => sortThreads([thread, ...prev.filter((item) => item.id !== thread.id)]));
+        setDetail((current) => (current && current.thread.id === thread.id ? { ...current, thread } : current));
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'Could not save your feedback');
+      }
+    },
+    [detail?.thread.id],
+  );
+
   return {
     threads,
     activeId,
@@ -252,5 +271,6 @@ export function useAssistant({ enabled = true, autoCreate = false }: Options = {
     refreshThreads,
     sendMessage,
     confirmAction,
+    submitFeedback,
   };
 }

@@ -35,6 +35,9 @@ interface Overview {
     pendingActions: number;
     failedActions: number;
     guardBlocks: number;
+    resolvedThreads: number;
+    ratedThreads: number;
+    averageCsat: number | null;
   };
   recentActions: ActionRow[];
   guardEvents: GuardRow[];
@@ -58,6 +61,14 @@ export default function AdminAssistantPage() {
     { label: 'Awaiting confirmation', value: data?.stats.pendingActions ?? 0 },
     { label: 'Failed actions', value: data?.stats.failedActions ?? 0 },
     { label: 'Guard blocks', value: data?.stats.guardBlocks ?? 0 },
+    { label: 'Resolved conversations', value: data?.stats.resolvedThreads ?? 0 },
+    {
+      label: 'Average rating',
+      value:
+        data?.stats.averageCsat == null
+          ? '—'
+          : `${data.stats.averageCsat}/5 (${data.stats.ratedThreads})`,
+    },
   ];
 
   return (

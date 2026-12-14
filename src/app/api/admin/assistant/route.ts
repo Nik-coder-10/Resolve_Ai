@@ -15,6 +15,8 @@ export const GET = apiHandler(async (req: NextRequest) => {
     guardBlocks,
     recentActions,
     guardEvents,
+    ratings,
+    resolvedThreads,
   ] = await Promise.all([
     prisma.assistantThread.count(),
     prisma.assistantMessage.count(),
@@ -32,6 +34,12 @@ export const GET = apiHandler(async (req: NextRequest) => {
       take: 10,
       include: { user: { select: { name: true, email: true } } },
     }),
+    prisma.assistantThread.aggregate({
+      where: { csatScore: { not: null } },
+      _avg: { csatScore: true },
+      _count: { _all: true },
+    }),
+    prisma.assistantThread.count({ where: { resolved: true } }),
   ]);
 
   const statusCounts = new Map(actionGroups.map((group) => [group.status, group._count._all]));
@@ -49,6 +57,9 @@ export const GET = apiHandler(async (req: NextRequest) => {
       pendingActions,
       failedActions,
       guardBlocks,
+      resolvedThreads,
+      ratedThreads: ratings._count._all,
+      averageCsat: ratings._avg.csatScore === null ? null : Number(ratings._avg.csatScore.toFixed(2)),
     },
     recentActions: recentActions.map((action) => {
       const payload = (action.payload ?? {}) as { summary?: string };

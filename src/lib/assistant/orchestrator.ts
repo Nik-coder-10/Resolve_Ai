@@ -1775,3 +1775,41 @@ export async function ensureAssistantThread(userId: string): Promise<AssistantTh
   const created = await prisma.assistantThread.create({ data: { userId } });
   return toThreadView(created);
 }
+
+/**
+ * Records the customer's own resolution rating. This is the quality signal the
+ * staff overview uses; it never changes an order, refund or complaint.
+ */
+export async function recordAssistantFeedback(opts: {
+  user: AuthUser;
+  threadId: string;
+  score: number;
+  comment?: string;
+  req?: NextRequest;
+}): Promise<AssistantThreadView> {
+  const thread = await getThreadForUser(opts.user.id, opts.threadId);
+  const resolved = opts.score >= 4;
+  const updated = await prisma.assistantThread.update({
+    where: { id: thread.id },
+    data: {
+      csatScore: opts.score,
+      csatComment: opts.comment ?? null,
+      resolved,
+      resolvedAt: resolved ? new Date() : null,
+      status: resolved ? 'RESOLVED' : thread.status,
+    },
+  });
+  await addEvent(thread.id, opts.user.id, 'CSAT_RECORDED', 'communication', {
+    score: opts.score,
+    resolved,
+  });
+  await writeAudit(
+    opts.user,
+    'ASSISTANT_CSAT_RECORDED',
+    'AssistantThread',
+    thread.id,
+    { score: opts.score, resolved },
+    opts.req,
+  );
+  return toThreadView(updated);
+}

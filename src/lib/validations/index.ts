@@ -160,6 +160,10 @@ export const assistantThreadCreateSchema = z.object({
 export const assistantConfirmSchema = z.object({
   confirm: z.boolean(),
 });
+export const assistantFeedbackSchema = z.object({
+  score: z.coerce.number().int().min(1).max(5),
+  comment: z.string().trim().max(500).optional(),
+});
 export const listQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),

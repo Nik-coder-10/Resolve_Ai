@@ -13,7 +13,7 @@ import { confirmAssistantAction } from '@/lib/assistant/orchestrator';
  */
 export const POST = apiHandler(async (req: NextRequest, ctx) => {
   const user = await requireAuth(req);
-  rateLimit({ key: 'assistant-confirm', limit: 20, windowMs: 60_000, req });
+  rateLimit({ key: 'assistant-confirm', limit: 20, windowMs: 60_000, req, identifier: user.id });
   const { id } = await getParams(ctx);
   const { confirm } = await parseBody(req, assistantConfirmSchema);
   const result = await confirmAssistantAction({ user, actionId: id, confirm, req });

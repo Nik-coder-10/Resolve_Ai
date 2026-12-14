@@ -15,12 +15,13 @@ interface ChatMsg {
   role: 'user' | 'bot';
   text: string;
   quickReplies?: string[];
+  link?: { label: string; href: string };
 }
 
 const LEGACY_WELCOME: ChatMsg = {
   role: 'bot',
-  text: 'Hi! I can help with product search, cart, order tracking, cancellation, refunds, delivery, complaints, returns, payments and account questions.',
-  quickReplies: ['Track my order', 'Request a refund', 'Talk to a human'],
+  text: 'Hi! Ask me anything about orders, tracking, cancellations, refunds, returns, delivery, payments, products or your account. I answer from Shopverse support topics, and I will offer a complaint or a human agent if I am not sure.',
+  quickReplies: ['Track my order', 'Refund policy', 'Talk to a human'],
 };
 
 const STARTERS = [
@@ -60,11 +61,18 @@ export function ChatbotWidget() {
     setInput('');
     setSending(true);
     try {
-      const data = await api<{ response: string; quickReplies: string[] }>('/api/chatbot/message', {
+      const data = await api<{
+        response: string;
+        quickReplies: string[];
+        link?: { label: string; href: string } | null;
+      }>('/api/chatbot/message', {
         method: 'POST',
         body: JSON.stringify({ message: trimmed, sessionId }),
       });
-      setMessages((current) => [...current, { role: 'bot', text: data.response, quickReplies: data.quickReplies }]);
+      setMessages((current) => [
+        ...current,
+        { role: 'bot', text: data.response, quickReplies: data.quickReplies, link: data.link ?? undefined },
+      ]);
     } catch {
       setMessages((current) => [
         ...current,
@@ -228,6 +236,15 @@ export function ChatbotWidget() {
                           </button>
                         ))}
                       </div>
+                    ) : null}
+                    {message.role === 'bot' && message.link ? (
+                      <Link
+                        href={message.link.href}
+                        onClick={() => setOpen(false)}
+                        className="mt-1.5 inline-block text-xs font-medium text-brand-700 hover:underline"
+                      >
+                        {message.link.label} →
+                      </Link>
                     ) : null}
                   </div>
                 ))}

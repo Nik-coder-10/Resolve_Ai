@@ -27,6 +27,12 @@ Live: https://shoppverse.vercel.app/assistant · staff logs: https://shoppverse.
 
 A pending draft is retired when the customer moves to an unrelated message, so a later "yes" cannot execute an old request.
 
+## General questions
+
+Guests and signed-in customers both get the same curated knowledge catalogue (`src/lib/chatbot/knowledge.ts`): **121 topics covering 755 phrasings** across orders, cancellations, refunds, returns, delivery, payments, products, accounts, support, policies and the store itself. Matching is deterministic — normalised phrase matching, token overlap and bounded Levenshtein distance for typos — so it needs no external model or API key.
+
+When no topic clears the confidence threshold, the assistant does not invent an answer. It says it cannot help with that one and offers **File a complaint** or **Talk to a human**, both of which route to the real complaint/ticket flows. Signed-in customers get the same catalogue through ResolveAI's general-question path, with links to the relevant page.
+
 ## Security controls
 
 - **Authentication/RBAC**: `/assistant` pages and `/api/assistant/*` require a valid Shopverse JWT; staff logs require `ADMIN` or `SUPPORT_AGENT`.

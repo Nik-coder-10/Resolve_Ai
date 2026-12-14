@@ -5,12 +5,12 @@ import { success } from '@/lib/api/response';
 import { getCurrentUser } from '@/lib/auth/session';
 import { rateLimit } from '@/lib/api/rate-limit';
 import { chatbotMessageSchema } from '@/lib/validations';
-import { matchIntent } from '@/lib/chatbot/intents';
+import { matchIntentDetailed } from '@/lib/chatbot/intents';
 
 export const POST = apiHandler(async (req: NextRequest) => {
   rateLimit({ key: 'chatbot', limit: 30, windowMs: 60_000, req });
   const { message, sessionId } = await parseBody(req, chatbotMessageSchema);
-  const intent = matchIntent(message);
+  const intent = matchIntentDetailed(message);
   const user = await getCurrentUser(req).catch(() => null);
 
   try {
@@ -20,7 +20,7 @@ export const POST = apiHandler(async (req: NextRequest) => {
         sessionId: sessionId ?? null,
         userMessage: message,
         botResponse: intent.response,
-        intent: intent.name,
+        intent: intent.topic ?? intent.name,
       },
     });
   } catch {
@@ -28,7 +28,14 @@ export const POST = apiHandler(async (req: NextRequest) => {
   }
 
   return success(
-    { intent: intent.name, response: intent.response, quickReplies: intent.quickReplies },
+    {
+      intent: intent.name,
+      topic: intent.topic ?? null,
+      confidence: intent.confidence ?? 0,
+      response: intent.response,
+      quickReplies: intent.quickReplies,
+      link: intent.link ?? null,
+    },
     'Bot response',
   );
 });

@@ -5,6 +5,7 @@ import type { AuthUser } from '@/lib/auth/session';
 import { CANCELLABLE_STATUSES } from '@/lib/constants';
 import { logAudit } from '@/services/audit.service';
 import { inspectMessage, GUARD_REFUSAL } from './guard';
+import { matchKnowledge, KNOWLEDGE_FALLBACK } from '@/lib/chatbot/knowledge';
 import { isConfirmation, isDenial, titleFromMessage, understand } from './understanding';
 import { checkRefundPolicy, POLICIES, policyForText } from './policy';
 import { runActionTool, runReadTool } from './tools';
@@ -1180,26 +1181,48 @@ function policyDraft(message: string): Draft {
   };
 }
 
-function generalDraft(): Draft {
+function generalDraft(message = ''): Draft {
+  const match = matchKnowledge(message);
+  if (match) {
+    const { entry } = match;
+    return {
+      agent: 'communication',
+      trace: [
+        {
+          agent: 'communication',
+          action: 'answer_general_question',
+          summary: `Answered from the knowledge base: ${entry.title} (${Math.round(
+            match.confidence * 100,
+          )}% match)`,
+          ok: true,
+        },
+      ],
+      content: entry.answer,
+      quickReplies: entry.quickReplies ?? [
+        'Where is my latest order?',
+        'What is your refund policy?',
+        'Talk to a human',
+      ],
+      links: entry.link ? [entry.link] : [{ label: 'Open full ResolveAI workspace', href: '/assistant' }],
+    };
+  }
+
   return {
     agent: 'communication',
     trace: [
       {
         agent: 'communication',
         action: 'offer_next_steps',
-        summary: 'No actionable intent detected; offering guided next steps',
+        summary: 'No confident knowledge-base match; offering a complaint or a human agent',
         ok: true,
       },
     ],
-    content:
-      'I’m ResolveAI, Shopverse’s support orchestrator. I can shortlist and compare products, check your order, cancel before shipping, request refunds, file complaints and create support tickets.\n\nSensitive actions are only executed after you confirm, and refunds also require staff approval. What would you like to do?',
-    quickReplies: [
-      'Find a laptop under ₹50,000',
-      'Where is my latest order?',
-      'What is your refund policy?',
-      'Talk to a human',
+    content: KNOWLEDGE_FALLBACK.response,
+    quickReplies: KNOWLEDGE_FALLBACK.quickReplies,
+    links: [
+      { label: 'Open Customer Support', href: '/account/support' },
+      { label: 'Open full ResolveAI workspace', href: '/assistant' },
     ],
-    links: [{ label: 'Open full ResolveAI workspace', href: '/assistant' }],
   };
 }
 
@@ -1352,10 +1375,10 @@ export async function runAssistantTurn(opts: {
       };
       break;
     case 'GREETING':
-      draft = generalDraft();
+      draft = generalDraft(message);
       break;
     default:
-      draft = generalDraft();
+      draft = generalDraft(message);
       break;
   }
 

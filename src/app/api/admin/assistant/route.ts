@@ -11,20 +11,15 @@ export const GET = apiHandler(async (req: NextRequest) => {
   const [
     threads,
     messages,
-    actionsCreated,
-    verifiedActions,
-    pendingActions,
-    failedActions,
+    actionGroups,
     guardBlocks,
     recentActions,
     guardEvents,
   ] = await Promise.all([
     prisma.assistantThread.count(),
     prisma.assistantMessage.count(),
-    prisma.assistantAction.count(),
-    prisma.assistantAction.count({ where: { status: 'VERIFIED' } }),
-    prisma.assistantAction.count({ where: { status: 'PENDING_CONFIRMATION' } }),
-    prisma.assistantAction.count({ where: { status: 'FAILED' } }),
+    // One grouped aggregate instead of five separate COUNT queries.
+    prisma.assistantAction.groupBy({ by: ['status'], _count: { _all: true } }),
     prisma.assistantEvent.count({ where: { type: 'GUARD_BLOCKED' } }),
     prisma.assistantAction.findMany({
       orderBy: { createdAt: 'desc' },
@@ -38,6 +33,12 @@ export const GET = apiHandler(async (req: NextRequest) => {
       include: { user: { select: { name: true, email: true } } },
     }),
   ]);
+
+  const statusCounts = new Map(actionGroups.map((group) => [group.status, group._count._all]));
+  const actionsCreated = actionGroups.reduce((total, group) => total + group._count._all, 0);
+  const verifiedActions = statusCounts.get('VERIFIED') ?? 0;
+  const pendingActions = statusCounts.get('PENDING_CONFIRMATION') ?? 0;
+  const failedActions = statusCounts.get('FAILED') ?? 0;
 
   return success({
     stats: {

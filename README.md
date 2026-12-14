@@ -26,7 +26,7 @@ Shopverse is a complete, lightweight e-commerce application inspired by Amazon/F
 - Refunds: request (duplicate-proof), review workflow `REQUESTED → UNDER_REVIEW → APPROVED/REJECTED → PROCESSING → COMPLETED`
 - Service complaints with categories, assignment and history
 - Support tickets with two-way customer↔agent messaging (polling refresh), assignment and resolution
-- Hardcoded rule-based chatbot widget (12 intents + fallback + quick replies, interactions logged)
+- Guest chatbot backed by a 121-topic / 755-phrasing support catalogue with typo tolerance, and a fallback that offers a complaint or a human instead of guessing
 
 **ResolveAI agentic support**
 - One deterministic orchestrator plus six specialist agents: Customer Understanding, Product Intelligence, Purchase Assistance, Order Intelligence, Post-Purchase & Resolution, Communication

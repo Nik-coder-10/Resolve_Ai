@@ -66,3 +66,13 @@ UI, API responses, and schema (`isMock`, `isSimulated`).
 - [x] Live confirmed cancellation: order `SV-ORD-E04C506C91` moved to CANCELLED, read-back verified, stock restored to its pre-checkout level, history entry present.
 - [ ] Supabase database password rotation is still pending: SQL `ALTER ROLE postgres` is blocked for non-superusers ("Only superusers can alter privileged roles"), so it must be done from the Supabase dashboard, followed by a Vercel `DATABASE_URL` update and redeploy.
 - [ ] Demo accounts migrated from local development remain active for the demo. Rotate or remove them before sharing the project beyond the hackathon.
+
+## Knowledge catalogue + CSAT milestone (2026-12-14)
+
+- [x] Guest chatbot and ResolveAI share a code-versioned catalogue of 121 support topics and 755 phrasings (`src/lib/chatbot/knowledge.ts`) with typo tolerance; no database seeding involved.
+- [x] Unknown questions fall back honestly and offer **File a complaint** or **Talk to a human** instead of inventing an answer.
+- [x] Additive migrations `20261215090000_resolveai_knowledge_indexes` and `20261215110000_resolveai_csat` applied to Supabase via session pooler; migrations are status-clean and no data was reset.
+- [x] Customer CSAT rating on every ResolveAI thread (4–5 marks it resolved), with resolved/rated counts and average rating on `/admin/assistant`.
+- [x] `prisma validate`, `prisma generate`, `tsc --noEmit`, `lint` and production `build` pass locally; `vitest` remains CI-only on this Windows machine because Application Control blocks Rollup natives.
+- [x] GitHub Actions run `49232801781` on commit `99ba07f` green: migrate deploy, typecheck, lint, unit tests, real-PostgreSQL integration tests and build.
+- [x] Live verification: 8 catalogue topics plus a typo query, fallback quick replies, ResolveAI general answer, rating saved and read back (`resolved: true`, `csatScore: 5`), admin aggregate `averageCsat: 4` with `ratedThreads: 1`.

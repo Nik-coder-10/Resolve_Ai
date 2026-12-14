@@ -1405,7 +1405,8 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     'assistant',
     'Actions ResolveAI can take',
     [
-      'can you place an order', 'do it for me',
+      'can you place an order', 'do it for me', 'what actions can you take',
+      'can you act on my behalf', 'list of actions',
     ],
     'I can draft a cancellation, refund request, complaint or support ticket, then execute it after you confirm. I cannot place new orders, change prices, approve refunds or edit staff records. Refund approval always stays with staff.',
   ),

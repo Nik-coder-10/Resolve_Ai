@@ -54,3 +54,15 @@ Status key: ✅ verified · ⏳ prepared/not yet executed · ⛔ blocked on cred
 Real payment gateway, real courier tracking, and email delivery are **not**
 integrated — mock payments and simulated shipments are labelled as such in the
 UI, API responses, and schema (`isMock`, `isSimulated`).
+
+## ResolveAI milestone (2026-12-14)
+
+- [x] Additive migration `20261214120000_resolveai_assistant` applied to Supabase via session pooler (`:5432`); no tables dropped or re-seeded.
+- [x] `prisma validate`, `prisma generate`, `tsc --noEmit`, `lint` and production `build` pass locally.
+- [x] GitHub Actions run `49223545999` on commit `e837634`: migrate deploy, typecheck, lint, unit tests, real-PostgreSQL integration tests and build all green.
+- [x] Vercel production deployment ready; `/assistant` API returns 401 without a session and 200 with a customer session.
+- [x] Live verification: product discovery, latest-order tracking, policy answer, prompt-injection block, complaint draft/decline, admin ResolveAI overview (200 for staff, 403 for customer).
+- [x] Live checkout: COD order created, ResolveAI tracked it, cancellation drafted without mutation, denial left the order PENDING.
+- [x] Live confirmed cancellation: order `SV-ORD-E04C506C91` moved to CANCELLED, read-back verified, stock restored to its pre-checkout level, history entry present.
+- [ ] Supabase database password rotation is still pending: SQL `ALTER ROLE postgres` is blocked for non-superusers ("Only superusers can alter privileged roles"), so it must be done from the Supabase dashboard, followed by a Vercel `DATABASE_URL` update and redeploy.
+- [ ] Demo accounts migrated from local development remain active for the demo. Rotate or remove them before sharing the project beyond the hackathon.
